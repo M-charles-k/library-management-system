@@ -1,129 +1,201 @@
+# Chapter & Co. — Library Management System
 
-# Chapter & Co. — Library Catalog
+A responsive Library Management System that helps library users discover books, submit borrowing requests, track their borrowing history, and reserve study spaces.
 
-A responsive library catalog application that allows users to explore books, search by title or author, filter by genre, and view individual book details.
+The application provides a book catalogue for patrons and backend functionality for managing borrowing requests and study-space bookings.
+
+## Live Application
+
+- **Frontend:** https://library-management-system-group-42.vercel.app/
+- **Backend API:** https://library-management-4jfq.onrender.com
 
 ## Features
 
-- Browse books from the library collection.
-- Search books by title or author with debounced input.
+### Book Catalogue
+- Browse the available library collection.
+- Search books by title or author.
 - Filter books by genre.
 - Sort books by title or author.
-- View detailed information about individual books.
-- Responsive layout for desktop, tablet, and mobile.
-- Loading skeletons and error and empty states.
-- Book covers using ISBN information where available.
+- View individual book details.
+- Responsive interface with loading, error, and empty states.
+
+### User Accounts
+- User registration and login.
+- JWT-based authentication.
+- Role-based access for patrons and librarians.
+
+### Borrowing Management
+- Submit borrowing requests.
+- View personal borrowing request history.
+- Track request statuses.
+- Support librarian approval and rejection.
+- Record returned books and calculate overdue fines.
+
+### Study-Space Booking
+- View available study spaces.
+- Submit study-space bookings.
+- Validate booking dates and times.
+- Prevent overlapping bookings for the same space.
+- Handle cancelled bookings.
 
 ## Technology Stack
 
-### Frontend
-- React
-- Vite
-- React Router
-- Lucide React
-- CSS
+| Area | Technologies |
+|---|---|
+| Frontend | React, Vite, JavaScript |
+| Routing | React Router |
+| Icons | Lucide React |
+| Styling | CSS |
+| Backend | NestJS, TypeScript |
+| Database | PostgreSQL, Supabase |
+| ORM | Prisma |
+| Authentication | JWT, Passport |
+| Validation | class-validator |
+| Testing | Jest, Supertest |
 
-### Backend
-- NestJS
-- Prisma
-- PostgreSQL
+## Project Repositories
+
+The frontend and backend are maintained in separate GitHub repositories.
+
+- **Frontend:** https://github.com/M-charles-k/library-management-system
+- **Backend:** https://github.com/M-charles-k/library-management
 
 ## Project Structure
 
-```text
-library-management-system/
-├── client/
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   ├── index.css
-│   │   └── main.jsx
-│   ├── .env.example
-│   └── package.json
-├── .gitignore
-└── README.md
-```
+Frontend repository:
 
-## Requirements
+    library-management-system/
+    ├── client/
+    │   ├── public/
+    │   ├── src/
+    │   │   ├── components/
+    │   │   ├── context/
+    │   │   ├── pages/
+    │   │   ├── services/
+    │   │   ├── App.jsx
+    │   │   └── main.jsx
+    │   ├── .env.example
+    │   └── package.json
+    ├── README.md
+    ├── DEPLOYMENT.md
+    └── CONTRIBUTIONS.md
 
-- Node.js
-- npm
-- A running instance of the Library Management API.
+The backend repository contains the NestJS application, Prisma schema and migrations, API tests, and configuration.
 
-## Installation
+## Getting Started
 
-Clone the repository:
+### Requirements
 
-```bash
-git clone https://github.com/M-charles-k/library-management-system.git
-cd library-management-system
-```
+- Node.js 24 or a compatible supported version.
+- npm.
+- PostgreSQL database.
+- Git.
 
-Navigate to the frontend:
+### 1. Clone the frontend
 
-```bash
-cd client
-```
+    git clone https://github.com/M-charles-k/library-management-system.git
+    cd library-management-system/client
+    npm install
 
-Install dependencies:
+### 2. Configure the frontend
 
-```bash
-npm install
-```
+Create a `.env` file in the `client` directory:
 
-## Environment Configuration
+    VITE_API_URL=http://localhost:3000
 
-Create a `.env` file inside the `client` directory:
+The variable should point to the address where the backend API is running.
 
-```env
-VITE_API_URL=http://localhost:3000
-```
+### 3. Start the frontend
 
-This should point to the running backend API.
+    npm run dev
 
-## Running the Application
+Open the local address displayed in the terminal, usually:
 
-Start the development server:
+    http://localhost:5173
 
-```bash
-npm run dev
-```
+### 4. Set up the backend
 
-Open the local URL displayed in your terminal, usually:
+In another terminal, clone the backend repository:
 
-```text
-http://localhost:5173
-```
+    git clone https://github.com/M-charles-k/library-management.git
+    cd library-management/api
+    npm install
 
-Make sure the backend API is running separately.
+Create a `.env` file using `.env.example` as a reference. Configure:
 
-## Available Scripts
+- `DATABASE_URL` — PostgreSQL connection string.
+- `JWT_SECRET` — a strong private secret for authentication.
+
+Generate the Prisma client and apply the database migrations using the project's configured Prisma setup. Then start the backend:
+
+    npx prisma generate
+    npx prisma migrate deploy
+    npm run start:dev
+
+The backend runs on port 3000 by default.
+
+Keep actual environment files and secrets private. Never commit `.env` files.
+
+## Available Frontend Scripts
 
 | Command | Description |
 |---|---|
-| `npm run dev` | Start development server |
-| `npm run build` | Build production application |
-| `npm run preview` | Preview production build |
+| `npm run dev` | Start the development server |
+| `npm run build` | Build the production application |
+| `npm run preview` | Preview the production build |
 | `npm run lint` | Check code quality |
 
-## Backend API Integration
+## Backend Testing
 
-The frontend communicates with the Library Management API.
+Run backend commands from the backend `api` directory.
 
-Main endpoints:
+- `npm test -- --runInBand` — run unit tests.
+- `npm run test:e2e` — run end-to-end tests.
+- `npm run lint` — check code quality.
+- `npm run build` — build the backend.
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/books` | Retrieve books |
-| GET | `/books/:id` | Retrieve one book |
-| GET | `/genres` | Retrieve available genres |
+The verified test results at submission preparation were:
 
-The books endpoint supports genre filtering, searching, and pagination.
+- 4 unit test suites passed.
+- 15 unit tests passed.
+- 1 end-to-end test passed.
 
-## Author
+The unit tests include coverage of borrowing and booking service logic. The end-to-end test currently checks the application root endpoint.
 
-Developed as a PLP Academy Software Engineering project.
+## Screenshots
+
+### Book Catalogue
+
+![Library book catalogue](docs/screenshots/catalogue.png)
+
+![Additional catalogue view](docs/screenshots/catalogue2.png)
+
+### Book Details
+
+![Book details page](docs/screenshots/book-details.png)
+
+### My Borrowing
+
+![My borrowing page](docs/screenshots/my-borrowing.png)
+
+### Study-Space Booking
+
+![Study-space booking page](docs/screenshots/space-booking.png)
+
+## Deployment
+
+The frontend is hosted on Vercel, the backend on Render, and the PostgreSQL database on Supabase.
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for deployment configuration, environment variables, and issues resolved.
+
+## Sustainable Development Goal
+
+This project supports **UN Sustainable Development Goal 4: Quality Education**.
+
+By making library resources easier to discover, supporting borrowing management, and enabling study-space reservations, the system contributes to improved access to educational resources and learning facilities.
+
+## Contributions
+
+This is an individual PLP Academy Software Engineering capstone project.
+
+See [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for the development contribution record.
