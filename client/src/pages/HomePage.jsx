@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { BookOpen, ChevronDown, Library, Sparkles } from 'lucide-react'
 import SearchBar from '../components/SearchBar'
 import BookGrid from '../components/BookGrid'
+import Navbar from '../components/Navbar'
 import { getGenres } from '../services/bookService'
 
 function HomePage() {
@@ -42,27 +43,7 @@ function HomePage() {
 
   return (
     <div className="home-page">
-      <header className="site-header">
-        <a href="/" className="brand">
-          <span className="brand-icon">
-            <BookOpen size={23} />
-          </span>
-
-          <span>
-            Chapter <span className="brand-amp">&</span> Co.
-          </span>
-        </a>
-
-        <nav className="header-nav">
-          <a href="#catalog">Explore books</a>
-          <a href="#about">About</a>
-        </nav>
-
-        <a href="#catalog" className="header-action">
-          Browse collection
-          <span>↗</span>
-        </a>
-      </header>
+      <Navbar />
 
       <main>
         <section className="hero-section">
@@ -95,14 +76,17 @@ function HomePage() {
 
           <div className="hero-decoration" aria-hidden="true">
             <div className="decoration-circle" />
+
             <div className="decoration-card decoration-card-one">
               <BookOpen size={30} />
               <span>Stories worth sharing</span>
             </div>
+
             <div className="decoration-card decoration-card-two">
               <span className="decoration-number">01</span>
               <span>Find your next favourite</span>
             </div>
+
             <div className="decoration-orbit" />
           </div>
         </section>
@@ -114,7 +98,9 @@ function HomePage() {
 
               <div className="genre-list">
                 <button
-                  className={`genre-button ${selectedGenre === '' ? 'active' : ''}`}
+                  className={`genre-button ${
+                    selectedGenre === '' ? 'active' : ''
+                  }`}
                   onClick={() => setSelectedGenre('')}
                 >
                   All books
@@ -140,6 +126,7 @@ function HomePage() {
 
             <label className="sort-control">
               <span>Sort by</span>
+
               <span className="sort-select-wrap">
                 <select
                   value={sortBy}
@@ -148,6 +135,7 @@ function HomePage() {
                   <option value="title">Book title</option>
                   <option value="author">Author name</option>
                 </select>
+
                 <ChevronDown size={16} />
               </span>
             </label>
