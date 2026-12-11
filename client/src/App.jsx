@@ -1,10 +1,10 @@
-
 import { Routes, Route, Navigate } from 'react-router-dom'
 import HomePage from './pages/HomePage'
 import BookDetail from './pages/BookDetail'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import SpaceBookingPage from './pages/SpaceBookingPage'
+import MyBorrowingPage from './pages/MyBorrowingPage'
 import ProtectedRoute from './components/ProtectedRoute'
 import { ReadingListProvider } from './context/ReadingListContext'
 import AuthProvider from './context/AuthProvider'
@@ -26,6 +26,15 @@ function App() {
               element={
                 <ProtectedRoute>
                   <SpaceBookingPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/my-borrowing"
+              element={
+                <ProtectedRoute>
+                  <MyBorrowingPage />
                 </ProtectedRoute>
               }
             />

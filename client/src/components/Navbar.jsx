@@ -20,7 +20,6 @@ function Navbar() {
         <span className="brand-icon">
           <BookOpen size={23} />
         </span>
-
         <span>
           Chapter <span className="brand-amp">&</span> Co.
         </span>
@@ -32,20 +31,14 @@ function Navbar() {
       </nav>
 
       <div className="navbar-actions">
-        <div
-          className="reading-list-indicator"
-          aria-label={`${readingList.length} books in reading list`}
-        >
+        <div className="reading-list-indicator">
           <Bookmark size={18} />
           <span>Reading list</span>
-          <span className="reading-list-number">
-            {readingList.length}
-          </span>
+          <span className="reading-list-number">{readingList.length}</span>
         </div>
 
         <Link to="/#catalog" className="header-action">
-          Browse collection
-          <span>↗</span>
+          Browse collection <span>↗</span>
         </Link>
 
         {isAuthenticated ? (
@@ -53,6 +46,10 @@ function Navbar() {
             <span className="navbar-user">
               Hi, {user?.name || 'Reader'}
             </span>
+
+            <Link to="/my-borrowing" className="header-action">
+              My borrowing
+            </Link>
 
             <Link to="/space-booking" className="header-action">
               Book a space
@@ -68,13 +65,8 @@ function Navbar() {
           </>
         ) : (
           <>
-            <Link to="/login" className="header-action">
-              Login
-            </Link>
-
-            <Link to="/register" className="header-action">
-              Register
-            </Link>
+            <Link to="/login" className="header-action">Login</Link>
+            <Link to="/register" className="header-action">Register</Link>
           </>
         )}
       </div>

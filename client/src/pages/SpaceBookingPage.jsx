@@ -1,16 +1,17 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BookOpen, CalendarDays } from 'lucide-react'
-
-const spaces = [
-  { id: 'study-room-1', name: 'Study Room 1' },
-  { id: 'study-room-2', name: 'Study Room 2' },
-  { id: 'discussion-room', name: 'Discussion Room' },
-  { id: 'computer-area', name: 'Computer Area' },
-]
+import { useAuth } from '../context/useAuth'
+import { getSpaces, createBooking } from '../services/spaceService'
 
 function SpaceBookingPage() {
+  const { token } = useAuth()
+
+  const [spaces, setSpaces] = useState([])
+  const [loadingSpaces, setLoadingSpaces] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+
   const [formData, setFormData] = useState({
     space: '',
     date: '',
@@ -19,6 +20,38 @@ function SpaceBookingPage() {
   })
 
   const [message, setMessage] = useState('')
+  const [messageType, setMessageType] = useState('')
+
+  useEffect(() => {
+    let active = true
+
+    async function loadSpaces() {
+      setLoadingSpaces(true)
+
+      try {
+        const data = await getSpaces(token)
+
+        if (active) {
+          setSpaces(data)
+        }
+      } catch (error) {
+        if (active) {
+          setMessage(error.message || 'Unable to load library spaces.')
+          setMessageType('error')
+        }
+      } finally {
+        if (active) {
+          setLoadingSpaces(false)
+        }
+      }
+    }
+
+    loadSpaces()
+
+    return () => {
+      active = false
+    }
+  }, [token])
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -29,19 +62,65 @@ function SpaceBookingPage() {
     }))
 
     setMessage('')
+    setMessageType('')
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
     if (formData.endTime <= formData.startTime) {
       setMessage('End time must be later than start time.')
+      setMessageType('error')
       return
     }
 
-    setMessage(
-      'Your form is valid. Booking submission is not yet connected to the backend.'
+    const startTime = new Date(
+      `${formData.date}T${formData.startTime}`
     )
+
+    const endTime = new Date(
+      `${formData.date}T${formData.endTime}`
+    )
+
+    if (startTime <= new Date()) {
+      setMessage('Please select a future booking time.')
+      setMessageType('error')
+      return
+    }
+
+    setSubmitting(true)
+    setMessage('')
+    setMessageType('')
+
+    try {
+      await createBooking(
+        {
+          spaceId: Number(formData.space),
+          startTime: startTime.toISOString(),
+          endTime: endTime.toISOString(),
+        },
+        token
+      )
+
+      setMessage(
+        'Your booking has been confirmed successfully.'
+      )
+      setMessageType('success')
+
+      setFormData((previous) => ({
+        ...previous,
+        date: '',
+        startTime: '',
+        endTime: '',
+      }))
+    } catch (error) {
+      setMessage(
+        error.message || 'Unable to complete your booking.'
+      )
+      setMessageType('error')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -63,22 +142,32 @@ function SpaceBookingPage() {
 
         <form onSubmit={handleSubmit} className="booking-form">
           <label htmlFor="space">Choose a space</label>
+
           <select
             id="space"
             name="space"
             value={formData.space}
             onChange={handleChange}
             required
+            disabled={loadingSpaces || spaces.length === 0}
           >
-            <option value="">Select a library space</option>
+            <option value="">
+              {loadingSpaces
+                ? 'Loading library spaces...'
+                : spaces.length === 0
+                  ? 'No spaces currently available'
+                  : 'Select a library space'}
+            </option>
+
             {spaces.map((space) => (
               <option key={space.id} value={space.id}>
-                {space.name}
+                {space.name} (Capacity: {space.capacity})
               </option>
             ))}
           </select>
 
           <label htmlFor="date">Booking date</label>
+
           <input
             id="date"
             type="date"
@@ -92,6 +181,7 @@ function SpaceBookingPage() {
           <div className="booking-time-fields">
             <div>
               <label htmlFor="startTime">Start time</label>
+
               <input
                 id="startTime"
                 type="time"
@@ -104,6 +194,7 @@ function SpaceBookingPage() {
 
             <div>
               <label htmlFor="endTime">End time</label>
+
               <input
                 id="endTime"
                 type="time"
@@ -116,13 +207,19 @@ function SpaceBookingPage() {
           </div>
 
           {message && (
-            <p className="booking-message" role="status">
+            <p
+              className="booking-message"
+              role={messageType === 'error' ? 'alert' : 'status'}
+            >
               {message}
             </p>
           )}
 
-          <button type="submit">
-            Review booking details
+          <button
+            type="submit"
+            disabled={loadingSpaces || spaces.length === 0 || submitting}
+          >
+            {submitting ? 'Submitting booking...' : 'Confirm booking'}
           </button>
         </form>
 
